@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SMM Panel — EN/FR • MTN MoMo & Orange Money</title>
+  <meta name="description" content="Single‑file SMM panel demo with English/French, platforms (Instagram, Telegram, X/Twitter, Facebook, TikTok), and Mobile Money (MTN MoMo, Orange Money)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0b1020; --surface:#121735; --elev:#0f1530; --text:#eef1fb; --muted:#9aa3c2; --border:#1e2750; --primary:#6aa2ff; --accent:#6ee7ff; --ring:rgba(106,162,255,.5); --radius:16px; }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:
+      radial-gradient(1200px 900px at 10% -20%, #16204b 0%, transparent 60%),
+      radial-gradient(900px 900px at 110% 10%, #10214a 0%, transparent 60%), var(--bg); color:var(--text)}
+    a{color:var(--accent); text-decoration:none}
+
+    .app{display:grid; grid-template-columns:280px 1fr; min-height:100vh}
+
+    /* Sidebar */
+    .side{padding:18px; border-right:1px solid var(--border); background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--surface)}
+    .brand{display:flex; align-items:center; justify-content:space-between}
+    .brand-left{display:flex; align-items:center; gap:10px}
+    .logo{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--elev); border:1px solid var(--border)}
+    .lang{display:flex; gap:8px; align-items:center}
+    .lang select{padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--elev); color:var(--text)}
+
+    .sec-title{margin:16px 0 8px; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.12em}
+    .platforms{display:grid; gap:8px}
+    .plat{padding:10px 12px; border:1px solid var(--border); background:var(--elev); border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:10px}
+    .plat b{font-weight:600}
+    .plat[aria-selected="true"]{border-color:var(--primary); box-shadow:0 0 0 3px var(--ring)}
+
+    /* Main */
+    .main{display:grid; grid-template-rows:auto 1fr}
+    .topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border)}
+    .tabs{display:flex; gap:6px; flex-wrap:wrap}
+    .tab{padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--elev); cursor:pointer}
+    .tab[aria-selected="true"]{background:linear-gradient(90deg,var(--primary),var(--accent)); color:#0b1020; border-color:transparent; font-weight:700}
+    .wallet{display:flex; gap:10px; align-items:center}
+    .pill{display:inline-block; padding:6px 10px; border-radius:999px; background:var(--elev); border:1px solid var(--border); font-size:12px; color:var(--muted)}
+
+    .content{padding:20px; display:none}
+    .content.active{display:block}
+
+    .row{display:grid; grid-template-columns: repeat(12, 1fr); gap:16px}
+    .col-6{grid-column:span 6}
+    .col-12{grid-column:span 12}
+    @media (max-width: 980px){ .app{grid-template-columns:1fr} .col-6{grid-column:span 12} }
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h3{margin:0 0 8px 0}
+    label{display:block; font-size:13px; color:var(--muted); margin:6px 0 6px}
+    input, select, textarea{width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--elev); color:var(--text); outline:none}
+    input:focus, select:focus, textarea:focus{box-shadow:0 0 0 3px var(--ring)}
+    .inline{display:flex; gap:10px}
+    .inline>*{flex:1}
+    .price{font-weight:800; font-size:22px}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:linear-gradient(90deg,var(--primary),var(--accent)); color:#0b1020; cursor:pointer; font-weight:700}
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px; border-bottom:1px solid var(--border); text-align:left; font-size:14px}
+    th{color:var(--muted)}
+
+    footer{padding:30px 20px; color:var(--muted); text-align:center}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="side" aria-label="Sidebar">
+      <div class="brand">
+        <div class="brand-left"><div class="logo" aria-hidden="true">⚡</div><div style="font-weight:800">SMM Panel</div></div>
+        <div class="lang">
+          <label for="langSel" class="sr-only">Language</label>
+          <select id="langSel" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec-title" data-i18n="platformsTitle">Platforms</div>
+      <div id="platformList" class="platforms" role="listbox" aria-label="Platforms"></div>
+
+      <div class="sec-title" data-i18n="notesTitle">Notes</div>
+      <div class="pill" data-i18n="noteText">Demo only. Replace placeholder rates and connect real payments (MTN MoMo, Orange Money). Respect each platform’s Terms.</div>
+    </aside>
+
+    <section id="main" class="main" tabindex="-1">
+      <div class="topbar">
+        <div class="tabs" role="tablist">
+          <button class="tab" data-tab="order" aria-selected="true" data-i18n="tabOrder">Place Order</button>
+          <button class="tab" data-tab="services" data-i18n="tabServices">Services</button>
+          <button class="tab" data-tab="wallet" data-i18n="tabWallet">Wallet</button>
+          <button class="tab" data-tab="support" data-i18n="tabSupport">Support</button>
+        </div>
+        <div class="wallet">
+          <div class="pill" id="userBadge">Guest</div>
+          <div class="pill" id="balanceBadge">$0.00 USD</div>
+        </div>
+      </div>
+
+      <!-- ORDER -->
+      <div id="tab-order" class="content active">
+        <div class="row">
+          <div class="col-6">
+            <div class="card">
+              <h3 data-i18n="newOrder">New Order</h3>
+              <label for="platform" data-i18n="labelPlatform">Platform</label>
+              <select id="platform"></select>
+
+              <label for="service" data-i18n="labelService">Service</label>
+              <select id="service"></select>
+
+              <div class="inline">
+                <div>
+                  <label for="link" data-i18n="labelLink">Link / Username</label>
+                  <input id="link" placeholder="https://… or @handle" />
+                </div>
+                <div>
+                  <label for="quantity" data-i18n="labelQty">Quantity</label>
+                  <input id="quantity" type="number" min="10" step="10" placeholder="100" />
+                </div>
+              </div>
+
+              <div style="margin:12px 0">
+                <span class="pill"><span data-i18n="rate">Rate</span>: <span id="rate">$0.00</span> / 1k</span>
+                <span class="pill" data-i18n="min">Min</span>: <span id="min">0</span>
+                <span class="pill" data-i18n="max">Max</span>: <span id="max">0</span>
+              </div>
+
+              <div class="inline" style="align-items:center">
+                <div class="price" id="total">$0.00</div>
+                <button id="placeOrder" class="btn" data-i18n="btnPlaceOrder">Place Order</button>
+              </div>
+              <div class="pill" style="margin-top:8px" data-i18n="priceNote">Price is an estimate. Final may vary by provider.</div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="card">
+              <h3 data-i18n="svcDesc">Service Description</h3>
+              <div id="desc" class="pill">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES CATALOG -->
+      <div id="tab-services" class="content">
+        <div id="servicesGrid" class="row"></div>
+      </div>
+
+      <!-- WALLET (MTN MoMo + Orange Money) -->
+      <div id="tab-wallet" class="content">
+        <div class="row">
+          <div class="col-6">
+            <div class="card">
+              <h3 data-i18n="addFunds">Add Funds</h3>
+              <p class="pill" data-i18n="walletNote">Demo flow only. Connect to real Mobile Money APIs server‑side.</p>
+              <label for="amount" data-i18n="amount">Amount</label>
+              <input id="amount" type="number" min="1" placeholder="10" />
+
+              <label for="currency" data-i18n="currency">Currency</label>
+              <select id="currency">
+                <option>USD</option>
+                <option>XAF</option>
+                <option>EUR</option>
+              </select>
+
+              <label for="phone" data-i18n="phone">Phone Number</label>
+              <input id="phone" type="tel" placeholder="+2376xxxxxxx" />
+
+              <label for="provider" data-i18n="provider">Provider</label>
+              <select id="provider">
+                <option>MTN MoMo</option>
+                <option>Orange Money</option>
+              </select>
+
+              <button id="pay" class="btn" data-i18n="btnPay">Pay</button>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="card">
+              <h3 data-i18n="balanceTitle">Balance</h3>
+              <div class="price" id="balance">$0.00 USD</div>
+              <div class="pill" id="lastTx">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT / GUIDE -->
+      <div id="tab-support" class="content">
+        <div class="card">
+          <h3 data-i18n="supportGuide">Support Guide</h3>
+          <ol id="guideList" style="margin:0 0 8px 18px"></ol>
+          <hr style="border-color:var(--border); opacity:.3; margin:16px 0" />
+          <h3 data-i18n="contactSupport">Contact Support</h3>
+          <div class="inline">
+            <input id="subj" placeholder="Subject" />
+            <select id="dept">
+              <option data-i18n="deptBilling">Billing</option>
+              <option data-i18n="deptOrders">Orders</option>
+              <option data-i18n="deptTech">Technical</option>
+            </select>
+          </div>
+          <label for="msg" data-i18n="labelMsg">Message</label>
+          <textarea id="msg" rows="4" placeholder="How can we help?"></textarea>
+          <div style="margin-top:10px">
+            <button id="send" class="btn" data-i18n="btnSend">Send</button>
+            <span id="ticketHint" class="pill" aria-live="polite"> </span>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="pill">© YourBrand • Demo UI • Instagram, Telegram, X (Twitter), Facebook, TikTok</div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // ===== Language packs =====
+    const I18N = {
+      en: {
+        platformsTitle:"Platforms",
+        notesTitle:"Notes",
+        noteText:"Demo only. Replace placeholder rates and connect real payments (MTN MoMo, Orange Money). Respect each platform’s Terms.",
+        tabOrder:"Place Order", tabServices:"Services", tabWallet:"Wallet", tabSupport:"Support",
+        newOrder:"New Order", labelPlatform:"Platform", labelService:"Service", labelLink:"Link / Username", labelQty:"Quantity",
+        rate:"Rate", min:"Min", max:"Max", btnPlaceOrder:"Place Order", priceNote:"Price is an estimate. Final may vary by provider.",
+        svcDesc:"Service Description",
+        addFunds:"Add Funds", walletNote:"Demo flow only. Connect to real Mobile Money APIs server‑side.", amount:"Amount", currency:"Currency", phone:"Phone Number", provider:"Provider", btnPay:"Pay",
+        balanceTitle:"Balance",
+        supportGuide:"Support Guide",
+        guideSteps:[
+          "Create an account and log in.",
+          "Add funds via MTN MoMo or Orange Money.",
+          "Choose a platform and service, enter your link and quantity.",
+          "Place your order and track the status in Orders.",
+          "If you need help, open a support ticket below."
+        ],
+        contactSupport:"Contact Support", deptBilling:"Billing", deptOrders:"Orders", deptTech:"Technical", labelMsg:"Message", btnSend:"Send",
+        toastPaid:(amt,cur,prov)=>`Payment request sent: ${amt} ${cur} via ${prov}. (demo)` ,
+        toastTicket:"Ticket sent! We’ll reply by email. (demo)"
+      },
+      fr: {
+        platformsTitle:"Plateformes",
+        notesTitle:"Notes",
+        noteText:"Démo uniquement. Remplacez les tarifs fictifs et connectez les paiements réels (MTN MoMo, Orange Money). Respectez les Conditions de chaque plateforme.",
+        tabOrder:"Passer commande", tabServices:"Services", tabWallet:"Portefeuille", tabSupport:"Support",
+        newOrder:"Nouvelle commande", labelPlatform:"Plateforme", labelService:"Service", labelLink:"Lien / Nom d’utilisateur", labelQty:"Quantité",
+        rate:"Tarif", min:"Min", max:"Max", btnPlaceOrder:"Commander", priceNote:"Le prix est une estimation. Le montant final peut varier selon le fournisseur.",
+        svcDesc:"Description du service",
+        addFunds:"Ajouter des fonds", walletNote:"Flux de démonstration. Connectez les API Mobile Money côté serveur.", amount:"Montant", currency:"Devise", phone:"Numéro de téléphone", provider:"Opérateur", btnPay:"Payer",
+        balanceTitle:"Solde",
+        supportGuide:"Guide d’assistance",
+        guideSteps:[
+          "Créez un compte et connectez‑vous.",
+          "Ajoutez des fonds via MTN MoMo ou Orange Money.",
+          "Choisissez une plateforme et un service, entrez votre lien et la quantité.",
+          "Passez votre commande et suivez le statut dans Commandes.",
+          "Si besoin, ouvrez un ticket d’assistance ci‑dessous."
+        ],
+        contactSupport:"Contacter le support", deptBilling:"Facturation", deptOrders:"Commandes", deptTech:"Technique", labelMsg:"Message", btnSend:"Envoyer",
+        toastPaid:(amt,cur,prov)=>`Demande de paiement envoyée : ${amt} ${cur} via ${prov}. (démo)` ,
+        toastTicket:"Ticket envoyé ! Nous vous répondrons par e‑mail. (démo)"
+      }
+    };
+
+    // ===== Catalog data =====
+    const CATALOG = {
+      Instagram:{icon:"📸", services:[{name:"Followers", rate:1.2, min:50, max:500000, desc:"Followers for profile."},{name:"Likes", rate:0.6, min:50, max:1000000, desc:"Likes for posts/reels."}]},
+      Telegram:{icon:"✈️", services:[{name:"Channel Members", rate:3.5, min:50, max:500000, desc:"Members for channel."},{name:"Post Views", rate:0.15, min:200, max:5000000, desc:"Views for posts."}]},
+      "X (Twitter)":{icon:"𝕏", services:[{name:"Followers", rate:2.1, min:50, max:500000},{name:"Likes", rate:0.9, min:50, max:1000000}]},
+      Facebook:{icon:"📘", services:[{name:"Page Likes", rate:1.4, min:50, max:500000},{name:"Post Likes", rate:0.6, min:50, max:1000000}]},
+      TikTok:{icon:"🎵", services:[{name:"Followers", rate:1.1, min:50, max:500000},{name:"Views", rate:0.25, min:100, max:3000000}]}
+    };
+
+    // ===== State =====
+    const state = { lang:'en', balanceUSD:0, selectedPlatform:'Instagram' };
+    const $ = s=>document.querySelector(s); const $$=s=>Array.from(document.querySelectorAll(s));
+    const fmtUSD = n=>`$${Number(n).toFixed(2)} USD`;
+
+    function applyI18n(){
+      const t = I18N[state.lang];
+      // text nodes
+      $$('[data-i18n]').forEach(el=>{ const key=el.getAttribute('data-i18n'); if(t[key]) el.textContent = t[key]; });
+      // guide list
+      const list = $('#guideList'); list.innerHTML=''; t.guideSteps.forEach(step=>{ const li=document.createElement('li'); li.textContent=step; list.appendChild(li); });
+      // inputs placeholders (keep simple demo)
+      $('#msg').placeholder = state.lang==='fr' ? 'Comment pouvons‑nous aider ?' : 'How can we help?';
+      // buttons in tabs already updated via data-i18n
+    }
+
+    function renderPlatforms(){
+      const box = $('#platformList'); box.innerHTML='';
+      Object.entries(CATALOG).forEach(([name, meta])=>{
+        const btn = document.createElement('button'); btn.className='plat'; btn.setAttribute('aria-selected', name===state.selectedPlatform);
+        btn.innerHTML = `<span>${meta.icon}</span><div><b>${name}</b><div class="pill">${meta.services.length} services</div></div>`;
+        btn.addEventListener('click', ()=>{ state.selectedPlatform=name; populateOrderForm(); highlightPlatforms(); });
+        box.appendChild(btn);
+      });
+    }
+    function highlightPlatforms(){ $$('#platformList .plat').forEach(el=>{ const name=el.querySelector('b').textContent; el.setAttribute('aria-selected', name===state.selectedPlatform); }); }
+
+    function populateOrderForm(){
+      $('#platform').innerHTML = Object.keys(CATALOG).map(p=>`<option ${p===state.selectedPlatform?'selected':''}>${p}</option>`).join('');
+      const svcs = CATALOG[state.selectedPlatform].services; $('#service').innerHTML = svcs.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+      updateServiceInfo();
+    }
+    function updateServiceInfo(){
+      const plat = $('#platform').value || state.selectedPlatform; const idx = Number($('#service').value||0); const svc = CATALOG[plat].services[idx];
+      $('#min').textContent = svc.min; $('#max').textContent = svc.max; $('#rate').textContent = `$${svc.rate.toFixed(2)}`; $('#desc').textContent = svc.desc||'—'; calcTotal();
+    }
+    function calcTotal(){ const qty=Number($('#quantity').value||0); const plat=$('#platform').value||state.selectedPlatform; const svc=CATALOG[plat].services[Number($('#service').value||0)]; const total=qty>0?(svc.rate*qty/1000):0; $('#total').textContent = fmtUSD(total); return total; }
+
+    function renderServicesGrid(){
+      const grid = $('#servicesGrid'); grid.innerHTML='';
+      Object.entries(CATALOG).forEach(([name, meta])=>{
+        const card = document.createElement('div'); card.className='card col-12';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+            <div style="display:flex; gap:10px; align-items:center">
+              <div class="logo">${meta.icon}</div>
+              <div><h3 style=\"margin:0\">${name}</h3><div class=\"pill\">${meta.services.length} services</div></div>
+            </div>
+            <button class="tab" data-jump="${name}">${state.lang==='fr'?'Commander':'Order'}</button>
+          </div>
+          <div class="row" style="margin-top:12px">
+            ${meta.services.map(s=>`<div class=\"col-6\"><div class=\"card\"><h4 style=\"margin:0 0 6px 0\">${s.name}</h4><div class=\"pill\">$${s.rate.toFixed(2)} / 1k • Min ${s.min} • Max ${s.max}</div></div></div>`).join('')}
+          </div>`;
+        grid.appendChild(card);
+      });
+      $$('#servicesGrid [data-jump]').forEach(b=> b.addEventListener('click', ()=>{ state.selectedPlatform=b.dataset.jump; populateOrderForm(); highlightPlatforms(); switchTab('order'); }));
+    }
+
+    // Tabs
+    function switchTab(name){ $$('.content').forEach(c=>c.classList.remove('active')); document.querySelector('#tab-'+name).classList.add('active'); $$('.topbar .tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.tab===name)); }
+    $$('.topbar .tab').forEach(btn=> btn.addEventListener('click', ()=> switchTab(btn.dataset.tab)));
+
+    // Order place (demo)
+    $('#placeOrder').addEventListener('click', ()=>{
+      const total = calcTotal(); if(total>state.balanceUSD){ alert(state.lang==='fr'?'Solde insuffisant.':'Insufficient balance.'); return; }
+      state.balanceUSD -= total; updateBalance(); alert(state.lang==='fr'?'Commande passée (démo).':'Order placed (demo).');
+    });
+
+    // Wallet demo payment
+    function updateBalance(){ $('#balance').textContent = fmtUSD(state.balanceUSD); $('#balanceBadge').textContent = fmtUSD(state.balanceUSD); }
+    $('#pay').addEventListener('click', ()=>{
+      const amt = Number($('#amount').value||0); const cur = $('#currency').value; const phone=$('#phone').value.trim(); const prov=$('#provider').value;
+      if(!amt || !phone){ alert(state.lang==='fr'?'Veuillez entrer le montant et le numéro.':'Please enter amount and phone number.'); return; }
+      // demo: treat USD/EUR/XAF equivalently by applying a rough factor
+      const fx = cur==='EUR'?1.1: cur==='XAF'?1/600: 1; // rough demo only
+      state.balanceUSD += amt*fx; updateBalance();
+      $('#lastTx').textContent = I18N[state.lang].toastPaid(amt, cur, prov);
+    });
+
+    // Support
+    $('#send').addEventListener('click', ()=>{ $('#ticketHint').textContent = I18N[state.lang].toastTicket; $('#subj').value=''; $('#msg').value=''; });
+
+    // Language switch
+    $('#langSel').addEventListener('change', (e)=>{ state.lang=e.target.value; applyI18n(); renderServicesGrid(); });
+
+    // Inputs
+    $('#service').addEventListener('change', updateServiceInfo); $('#platform').addEventListener('change', ()=>{ state.selectedPlatform=$('#platform').value; populateOrderForm(); }); $('#quantity').addEventListener('input', calcTotal);
+
+    // Init
+    function init(){ applyI18n(); renderPlatforms(); populateOrderForm(); renderServicesGrid(); updateBalance(); }
+    init();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SMM Panel — EN/FR • MTN MoMo & Orange Money</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0b1020; --surface:#121735; --elev:#0f1530; --text:#eef1fb; --muted:#9aa3c2; --border:#1e2750; --primary:#6aa2ff; --accent:#6ee7ff; --ring:rgba(106,162,255,.5); --radius:16px; }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:var(--bg); color:var(--text)}
+    a{color:var(--accent); text-decoration:none}
+    .hidden{display:none!important}
+
+    .auth{display:flex; align-items:center; justify-content:center; height:100vh}
+    .auth-card{background:var(--surface); padding:30px; border-radius:var(--radius); border:1px solid var(--border); width:320px; text-align:center}
+    .auth-card h2{margin-top:0}
+    label{display:block; text-align:left; font-size:14px; margin:8px 0 4px; color:var(--muted)}
+    input{width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--elev); color:var(--text)}
+    .btn{margin-top:12px; padding:10px 14px; border-radius:12px; border:none; background:linear-gradient(90deg,var(--primary),var(--accent)); color:#0b1020; font-weight:700; cursor:pointer; width:100%}
+
+    .app{display:grid; grid-template-columns:280px 1fr; min-height:100vh}
+    .side{padding:18px; border-right:1px solid var(--border); background:var(--surface)}
+    .brand{display:flex; align-items:center; justify-content:space-between}
+    .tabs{display:flex; gap:6px}
+    .tab{padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--elev); cursor:pointer}
+    .tab[aria-selected="true"]{background:linear-gradient(90deg,var(--primary),var(--accent)); color:#0b1020; font-weight:700}
+    .wallet{display:flex; gap:10px; align-items:center}
+    .pill{display:inline-block; padding:6px 10px; border-radius:999px; background:var(--elev); border:1px solid var(--border); font-size:12px; color:var(--muted)}
+    .content{padding:20px; display:none}
+    .content.active{display:block}
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="auth">
+    <div class="auth-card">
+      <h2>Login</h2>
+      <label for="loginUser">Username</label>
+      <input id="loginUser" type="text" placeholder="Enter username">
+      <label for="loginPass">Password</label>
+      <input id="loginPass" type="password" placeholder="Enter password">
+      <button id="loginBtn" class="btn">Login</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appScreen" class="app hidden">
+    <aside class="side">
+      <div class="brand">
+        <div style="font-weight:800">SMM Panel</div>
+        <button id="logoutBtn" class="pill">Logout</button>
+      </div>
+    </aside>
+    <section class="main">
+      <div class="topbar">
+        <div class="tabs">
+          <button class="tab" data-tab="order" aria-selected="true">Place Order</button>
+          <button class="tab" data-tab="services">Services</button>
+          <button class="tab" data-tab="wallet">Wallet</button>
+          <button class="tab" data-tab="support">Support</button>
+        </div>
+        <div class="wallet">
+          <div class="pill" id="userBadge">User</div>
+          <div class="pill" id="balanceBadge">$0.00</div>
+        </div>
+      </div>
+
+      <div id="tab-order" class="content active">
+        <h2>Order Page (demo)</h2>
+      </div>
+      <div id="tab-services" class="content">
+        <h2>Services Page (demo)</h2>
+      </div>
+      <div id="tab-wallet" class="content">
+        <h2>Wallet Page (demo)</h2>
+      </div>
+      <div id="tab-support" class="content">
+        <h2>Support Page (demo)</h2>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const loginScreen=document.getElementById('loginScreen');
+    const appScreen=document.getElementById('appScreen');
+    const loginBtn=document.getElementById('loginBtn');
+    const logoutBtn=document.getElementById('logoutBtn');
+    const userBadge=document.getElementById('userBadge');
+
+    loginBtn.addEventListener('click',()=>{
+      const u=document.getElementById('loginUser').value.trim();
+      const p=document.getElementById('loginPass').value.trim();
+      if(u && p){
+        localStorage.setItem('user',u);
+        userBadge.textContent=u;
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+      }else{
+        alert('Enter username and password');
+      }
+    });
+
+    logoutBtn.addEventListener('click',()=>{
+      localStorage.removeItem('user');
+      appScreen.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    });
+
+    // Keep login if user already in localStorage
+    window.addEventListener('load',()=>{
+      const u=localStorage.getItem('user');
+      if(u){
+        userBadge.textContent=u;
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+      }
+    });
+
+    // Tab switch
+    document.querySelectorAll('.topbar .tab').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+        document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+        document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));
+        btn.setAttribute('aria-selected','true');
+      });
+    });
+  </script>
+</body>
+</html>

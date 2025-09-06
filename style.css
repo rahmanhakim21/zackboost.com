@@ -1,0 +1,95 @@
+/* General Reset */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #333;
+}
+
+/* Auth Page */
+.auth-container {
+  width: 300px;
+  margin: 100px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.auth-container input, 
+.auth-container button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.auth-container button {
+  background: #4a90e2;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.auth-container button:hover {
+  background: #357abd;
+}
+
+/* Dashboard */
+header {
+  background: #4a90e2;
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header nav a {
+  color: white;
+  margin: 0 10px;
+  text-decoration: none;
+}
+
+main {
+  padding: 20px;
+  display: flex;
+  gap: 20px;
+}
+
+.order-form, .orders {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  flex: 1;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.order-form form input, 
+.order-form form select, 
+.order-form form button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.order-form form button {
+  background: #4a90e2;
+  color: white;
+  border: none;
+}
+.order-form form button:hover {
+  background: #357abd;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+table th, table td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
